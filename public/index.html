@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061326"><title>MA 策略監控</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar"><div><div class="eyebrow">LIVE FUTURES MONITOR</div><h1>MA 策略監控</h1><p>TXF 台指期近月　·　NQ 那斯達克期貨近月　·　BTC 比特幣永續　·　OPT 選擇權隱波</p></div><div class="top-actions"><div class="last-update" id="updated">等待報價</div><button id="compactToggle" class="secondary">▦ 總覽</button><button id="refresh">⟳ 立即更新</button><div class="live-settings"><span>🟢 自動更新：每 60 秒</span><label><input type="checkbox" id="sound" checked> 🔊 提示音：開啟</label><label><input type="checkbox" id="keepAwake" checked> <span id="keepAwakeLabel">☀️ 螢幕常亮：開啟</span></label></div></div></header>
+<main>
+<section id="alert" class="alert hidden"><div><b id="alertTitle">⚠ 訊號出現</b><span id="alertText"></span></div><button id="ack">我知道了</button></section>
+<section class="toolbar"><span>畫面每 60 秒更新　·　最新位置圖會隨報價重繪</span><button class="secondary" id="reset">重置策略狀態</button></section>
+<section class="pushbar"><span id="pushStatus">📲 手機推播：檢查中…</span><span class="push-actions"><button class="secondary hidden" id="pushEnable">開啟推播</button><button class="secondary hidden" id="pushTest">測試推播</button><button class="secondary hidden" id="pushDisable">關閉推播</button></span></section>
+<p class="source-note">推播名額上限 20 台：超過 7 天沒打開 App，名額會自動釋出給新使用者；不再使用也可以按「關閉推播」主動釋出。</p>
+<section id="onboard" class="onboard hidden"><h2>第一次開啟先選方向</h2><p>這是 MA 碰線盯盤工具。台指期與那指各可選做多／做空，之後隨時能在卡片上改。那指行情約延遲 10 分鐘；訊號僅供參考、不是投資建議、不會自動下單，進場與停損請自己決定並用即時看盤確認。</p><div class="onboard-actions"><button id="onboardLong">我要看做多</button><button id="onboardShort" class="secondary">我要看做空</button></div></section>
+<section class="cards">
+<article class="card" id="card-TXF">
+<section class="strategy-controls" aria-label="TXF 策略設定">
+  <label>策略<select id="type-TXF"><option value="sma_touch">MA 碰線</option></select></label>
+  <label id="dirWrap-TXF">方向<select id="dir-TXF"><option value="short">做空</option><option value="long">做多</option></select></label>
+  <label class="switch-label">提醒<input type="checkbox" id="enabled-TXF" checked><span>開啟</span></label>
+  <span class="control-group hidden" id="paramsWrap-TXF">
+   <label>碰線距離<input id="touch-TXF" type="number" min="0" step="5" value="30"></label>
+   <label>訊號距離<input id="reject-TXF" type="number" min="0" step="5" value="50"></label>
+   <label>失效距離<input id="invalidate-TXF" type="number" min="0" step="10" value="100"></label>
+  </span>
+  <span class="control-group hidden" id="targetWrap-TXF">
+   <label>目標價<input id="target-TXF" type="number" step="1" placeholder="輸入價位"></label>
+   <label>觸發<select id="when-TXF"><option value="above">漲到</option><option value="below">跌到</option></select></label>
+  </span>
+ </section>
+ <div class="instrument"><div><span class="ticker">TXF</span><h2>台指期近月</h2><span class="market" id="market-TXF">等待報價</span><button type="button" class="secondary collapse-btn" data-collapse="TXF" aria-label="縮小或展開">−</button></div><div class="price-main"><small>最新價</small><strong id="price-TXF">—</strong><small id="diff-TXF">—</small></div><div class="metric-top"><small>MA（5分K）</small><b id="sma-TXF">—</b><small>報價時間</small><b id="time-TXF">—</b></div><div class="strategy-top"><small>策略狀態</small><b id="status-TXF">等待</b><span id="reason-TXF">—</span></div></div>
+ <section class="chart-block"><div class="chart-title"><b>近期 5 分 K 走勢</b><span>🟩 上漲K　🟥 下跌K　<span class="yellow-key">━</span> MA</span></div><div id="chart-TXF" class="chart"></div><div class="chart-foot"><span>時間軸：台灣時間（每 6 小時）</span><span>← 較早　　較近 →</span></div></section>
+ <section class="insight-grid">
+  <div class="insight-panel range-panel"><h3>價格活動範圍</h3><div class="range-ends"><b>−50%</b><b>目前位置</b><b>+50%</b></div><div class="range-track"><div class="range-gradient"></div><div class="range-marker" id="rangeMarker-TXF"><i></i></div></div><div class="range-labels"><span>區間低</span><span>區間高</span></div><div class="range-values"><b id="low-TXF">—</b><b id="high-TXF">—</b></div><div class="range-position" id="rangePosition-TXF">目前位置：—</div></div>
+  <div class="insight-panel checks-panel"><h3 id="checksTitle-TXF">⚙ 三關卡（假突破做空）</h3><div class="checks">
+   <div class="check-item"><div class="check-heading"><b>① 位置判斷</b><strong id="checkIcon1-TXF" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing1-TXF"></div><p id="checkText1-TXF">價格在<strong>均線下方</strong></p></div>
+   <div class="check-item"><div class="check-heading"><b id="checkHead2-TXF">② 上穿確認</b><strong id="checkIcon2-TXF" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing2-TXF"></div><p id="checkText2-TXF">近 24 根<br>上穿均線</p></div>
+   <div class="check-item"><div class="check-heading"><b id="checkHead3-TXF">③ 假突破條件</b><strong id="checkIcon3-TXF" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing3-TXF"></div><p id="checkText3-TXF">近 12 根跌破<br>近 6 根接近均線</p></div>
+  </div></div>
+ </section>
+ <div class="details"><div><small>下一個觸發價</small><b id="next-TXF">—</b><small id="distance-TXF">—</small></div><div><small>參考停損價</small><b id="stop-TXF">—</b></div></div><section class="smart-panel"><div><b id="smartHead-TXF">🧠 聰明提示</b><span id="smartText-TXF">等待資料</span></div><div class="position-actions hidden" id="positionActions-TXF"><button class="secondary" id="entered-TXF">我進場了</button><button class="secondary" id="notEntered-TXF">我沒進場</button><button class="secondary pos-answered hidden" id="posAnswered-TXF">已回覆 · 更改</button></div></section>
+ <section class="levels"><h3>台指關鍵價位</h3><div id="autoLevels-TXF" class="auto-levels"><span>等待資料</span><b>—</b></div>
+ <div class="editlevels hidden"><label>亞當波段起點<input id="adamA" type="number" value="36033"></label><label>波段終點<input id="adamB" type="number" value="42043"></label><button id="saveAdam">儲存亞當波段</button></div>
+ <h3 style="margin-top:14px;display:none">預警價位</h3><div id="warnRow-TXF" style="display:none"><span>等待資料</span><b>—</b></div>
+ <div class="editlevels" style="display:none"><label>預警價<input id="warnPrice-TXF" type="number" step="1" value=""></label><button id="saveWarn-TXF">儲存預警價</button></div></section>
+</article>
+<article class="card" id="card-OPT">
+ <div class="instrument"><div><span class="ticker opt">OPT</span><h2>選擇權隱波</h2><span class="market" id="market-OPT">等待報價</span><button type="button" class="secondary collapse-btn" data-collapse="OPT" aria-label="縮小或展開">−</button></div><div class="price-main"><small>本期隱波趨勢</small><strong id="optChg">—</strong><small id="optChgNote">—</small></div><div class="metric-top"><small>搶買意願</small><b id="optPct" class="pct-big">—</b><small>歷史樣本</small><b id="optPctN">—</b></div><div class="strategy-top"><small>判讀</small><b id="optLevelNote">—</b></div></div>
+ <section class="chart-block"><div class="chart-title"><b>歷史隱波（掛牌點連線・2026-01 起）</b><span class="hist-range"><button type="button" id="optRange1m" class="secondary hist-btn">近一個月</button><button type="button" id="optRange3m" class="secondary hist-btn active">近三個月</button><button type="button" id="optRange1y" class="secondary hist-btn">近一年</button></span><span id="optTrend">—</span></div><div id="chart-OPT-HIST" class="chart"></div><div class="chart-foot"><span>● 週三掛牌 ○ 週五掛牌｜歷史為每日結算價口徑</span></div></section>
+ <div class="details"><div><small>現在價平跨式</small><b id="optStraddleNow">—</b><small id="optStrikeNow">—</small></div><div><small>掛牌基準跨式</small><b id="optStraddleBirth">—</b><small id="optStrikeBirth">—</small><small id="optBaseTag" class="base-tag">—</small></div></div>
+ <section class="levels"><h3>價差到價提醒</h3><p class="source-note">組合價（淨支出）掉到目標以下，就推播通知你。</p><div id="optSpreadBody"><span>等待資料</span><b>—</b></div>
+ <div class="editlevels opt-settings" id="optSettings">
+  <div class="opt-row"><label>月份<input id="optMonth" type="text" value="202701"></label></div>
+  <div class="opt-row"><label>買 Put 履約價<input id="optLong" type="number" step="100" value="36000"></label>
+  <label>賣 Put 履約價<input id="optShort" type="number" step="100" value="35000"></label>
+  <label>Put 目標淨支出<input id="optTarget" type="number" step="5" value="260"></label></div>
+  <div class="opt-row"><label>買 Call 履約價<input id="optCallLong" type="number" step="100" placeholder="未設定"></label>
+  <label>賣 Call 履約價<input id="optCallShort" type="number" step="100" placeholder="未設定"></label>
+  <label>Call 目標淨支出<input id="optCallTarget" type="number" step="5" placeholder="未設定"></label></div>
+  <button id="optSave">儲存提醒設定</button></div>
+ <p class="source-note" id="optSourceNote">隱波算法：每期週選掛牌時記下價平（最接近台指價）那一檔的 Call＋Put 合計當基準，之後用滾動價平跨式、正規化（÷台指÷√剩餘天數）追蹤；變貴＝隱波升、變便宜＝隱波降（另有時間流失）。主線以鏈式拼接接續每一期（新一期掛牌時從當下線值接著走，不歸零）；搶買意願分數以每日指數歷史（2026-01 起）為分母，同系列掛牌樣本百分位僅作小字參考。選擇權為期交所延遲報價，實際成交以券商 App 為準；本頁只顯示、不下單。</p></section>
+</article>
+<article class="card" id="card-NQ">
+<section class="strategy-controls" aria-label="NQ 策略設定">
+  <label>策略<select id="type-NQ"><option value="sma_touch">MA 碰線</option></select></label>
+  <label id="dirWrap-NQ">方向<select id="dir-NQ"><option value="short">做空</option><option value="long">做多</option></select></label>
+  <label class="switch-label">提醒<input type="checkbox" id="enabled-NQ" checked><span>開啟</span></label>
+  <span class="control-group hidden" id="paramsWrap-NQ">
+   <label>碰線距離<input id="touch-NQ" type="number" min="0" step="5" value="30"></label>
+   <label>訊號距離<input id="reject-NQ" type="number" min="0" step="5" value="50"></label>
+   <label>失效距離<input id="invalidate-NQ" type="number" min="0" step="10" value="100"></label>
+  </span>
+  <span class="control-group hidden" id="targetWrap-NQ">
+   <label>目標價<input id="target-NQ" type="number" step="1" placeholder="輸入價位"></label>
+   <label>觸發<select id="when-NQ"><option value="above">漲到</option><option value="below">跌到</option></select></label>
+  </span>
+ </section>
+ <div class="instrument"><div><span class="ticker nq">NQ</span><h2>那斯達克期貨近月</h2><span class="market" id="market-NQ">等待報價</span><button type="button" class="secondary collapse-btn" data-collapse="NQ" aria-label="縮小或展開">−</button></div><div class="price-main"><small>最新價</small><strong id="price-NQ">—</strong><small id="diff-NQ">—</small></div><div class="metric-top"><small>MA（5分K）</small><b id="sma-NQ">—</b><small>報價時間</small><b id="time-NQ">—</b></div><div class="strategy-top"><small>策略狀態</small><b id="status-NQ">等待</b><span id="reason-NQ">—</span></div></div>
+ <section class="chart-block"><div class="chart-title"><b>近期 5 分 K 走勢</b><span>🟩 上漲K　🟥 下跌K　<span class="yellow-key">━</span> MA</span></div><div id="chart-NQ" class="chart"></div><div class="chart-foot"><span>時間軸：台灣時間（每 6 小時）</span><span>← 較早　　較近 →</span></div></section>
+ <section class="insight-grid">
+  <div class="insight-panel range-panel"><h3>價格活動範圍</h3><div class="range-ends"><b>−50%</b><b>目前位置</b><b>+50%</b></div><div class="range-track"><div class="range-gradient"></div><div class="range-marker" id="rangeMarker-NQ"><i></i></div></div><div class="range-labels"><span>區間低</span><span>區間高</span></div><div class="range-values"><b id="low-NQ">—</b><b id="high-NQ">—</b></div><div class="range-position" id="rangePosition-NQ">目前位置：—</div></div>
+  <div class="insight-panel checks-panel"><h3 id="checksTitle-NQ">⚙ 三關卡（假突破做空）</h3><div class="checks">
+   <div class="check-item"><div class="check-heading"><b>① 位置判斷</b><strong id="checkIcon1-NQ" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing1-NQ"></div><p id="checkText1-NQ">價格在<strong>均線下方</strong></p></div>
+   <div class="check-item"><div class="check-heading"><b id="checkHead2-NQ">② 上穿確認</b><strong id="checkIcon2-NQ" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing2-NQ"></div><p id="checkText2-NQ">近 24 根<br>上穿均線</p></div>
+   <div class="check-item"><div class="check-heading"><b id="checkHead3-NQ">③ 假突破條件</b><strong id="checkIcon3-NQ" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing3-NQ"></div><p id="checkText3-NQ">近 12 根跌破<br>近 6 根接近均線</p></div>
+  </div></div>
+ </section>
+ <div class="details"><div><small>下一個觸發價</small><b id="next-NQ">—</b><small id="distance-NQ">—</small></div><div><small>參考停損價</small><b id="stop-NQ">—</b></div></div><section class="smart-panel"><div><b id="smartHead-NQ">🧠 聰明提示</b><span id="smartText-NQ">等待資料</span></div><div class="position-actions hidden" id="positionActions-NQ"><button class="secondary" id="entered-NQ">我進場了</button><button class="secondary" id="notEntered-NQ">我沒進場</button><button class="secondary pos-answered hidden" id="posAnswered-NQ">已回覆 · 更改</button></div></section>
+ <section class="levels"><h3>那指關鍵價位</h3><div id="autoLevels-NQ" class="auto-levels"><span>等待資料</span><b>—</b></div>
+ <h3 style="margin-top:14px;display:none">預警價位</h3><div id="warnRow-NQ" style="display:none"><span>尚未設定</span><b>—</b></div>
+ <div class="editlevels" style="display:none"><label>預警價<input id="warnPrice-NQ" type="number" step="0.25" placeholder="輸入那指價位"></label><button id="saveWarn-NQ">儲存預警價</button></div>
+</article>
+<article class="card" id="card-BTC">
+<section class="strategy-controls" aria-label="BTC 策略設定">
+  <label>策略<select id="type-BTC"><option value="sma_touch">MA 碰線</option></select></label>
+  <label id="dirWrap-BTC">方向<select id="dir-BTC"><option value="short">做空</option><option value="long">做多</option></select></label>
+  <label class="switch-label">提醒<input type="checkbox" id="enabled-BTC" checked><span>開啟</span></label>
+  <span class="control-group hidden" id="paramsWrap-BTC">
+   <label>碰線距離<input id="touch-BTC" type="number" min="0" step="5" value="30"></label>
+   <label>訊號距離<input id="reject-BTC" type="number" min="0" step="5" value="50"></label>
+   <label>失效距離<input id="invalidate-BTC" type="number" min="0" step="10" value="100"></label>
+  </span>
+  <span class="control-group hidden" id="targetWrap-BTC">
+   <label>目標價<input id="target-BTC" type="number" step="1" placeholder="輸入價位"></label>
+   <label>觸發<select id="when-BTC"><option value="above">漲到</option><option value="below">跌到</option></select></label>
+  </span>
+ </section>
+ <div class="instrument"><div><span class="ticker btc">BTC</span><h2>比特幣永續</h2><span class="market" id="market-BTC">等待報價</span><button type="button" class="secondary collapse-btn" data-collapse="BTC" aria-label="縮小或展開">−</button></div><div class="price-main"><small>最新價</small><strong id="price-BTC">—</strong><small id="diff-BTC">—</small></div><div class="metric-top"><small>MA（5分K）</small><b id="sma-BTC">—</b><small>報價時間</small><b id="time-BTC">—</b></div><div class="strategy-top"><small>策略狀態</small><b id="status-BTC">等待</b><span id="reason-BTC">—</span></div></div>
+ <section class="chart-block"><div class="chart-title"><b>近期 5 分 K 走勢</b><span>🟩 上漲K　🟥 下跌K　<span class="yellow-key">━</span> MA</span></div><div id="chart-BTC" class="chart"></div><div class="chart-foot"><span>時間軸：台灣時間（每 6 小時）</span><span>← 較早　　較近 →</span></div></section>
+ <section class="insight-grid">
+  <div class="insight-panel range-panel"><h3>價格活動範圍</h3><div class="range-ends"><b>−50%</b><b>目前位置</b><b>+50%</b></div><div class="range-track"><div class="range-gradient"></div><div class="range-marker" id="rangeMarker-BTC"><i></i></div></div><div class="range-labels"><span>區間低</span><span>區間高</span></div><div class="range-values"><b id="low-BTC">—</b><b id="high-BTC">—</b></div><div class="range-position" id="rangePosition-BTC">目前位置：—</div></div>
+  <div class="insight-panel checks-panel"><h3 id="checksTitle-BTC">⚙ 三關卡（假突破做空）</h3><div class="checks">
+   <div class="check-item"><div class="check-heading"><b>① 位置判斷</b><strong id="checkIcon1-BTC" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing1-BTC"></div><p id="checkText1-BTC">價格在<strong>均線下方</strong></p></div>
+   <div class="check-item"><div class="check-heading"><b id="checkHead2-BTC">② 上穿確認</b><strong id="checkIcon2-BTC" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing2-BTC"></div><p id="checkText2-BTC">近 24 根<br>上穿均線</p></div>
+   <div class="check-item"><div class="check-heading"><b id="checkHead3-BTC">③ 假突破條件</b><strong id="checkIcon3-BTC" class="check-icon">—</strong></div><div class="check-drawing" id="checkDrawing3-BTC"></div><p id="checkText3-BTC">近 12 根跌破<br>近 6 根接近均線</p></div>
+  </div></div>
+ </section>
+ <div class="details"><div><small>下一個觸發價</small><b id="next-BTC">—</b><small id="distance-BTC">—</small></div><div><small>參考停損價</small><b id="stop-BTC">—</b></div></div><section class="smart-panel"><div><b id="smartHead-BTC">🧠 聰明提示</b><span id="smartText-BTC">等待資料</span></div><div class="position-actions hidden" id="positionActions-BTC"><button class="secondary" id="entered-BTC">我進場了</button><button class="secondary" id="notEntered-BTC">我沒進場</button><button class="secondary pos-answered hidden" id="posAnswered-BTC">已回覆 · 更改</button></div></section>
+ <section class="levels"><h3>比特幣關鍵價位</h3><div id="autoLevels-BTC" class="auto-levels"><span>等待資料</span><b>—</b></div>
+ <h3 style="margin-top:14px;display:none">預警價位</h3><div id="warnRow-BTC" style="display:none"><span>尚未設定</span><b>—</b></div>
+ <div class="editlevels" style="display:none"><label>預警價<input id="warnPrice-BTC" type="number" step="1" placeholder="輸入比特幣價位"></label><button id="saveWarn-BTC">儲存預警價</button></div>
+ <p class="source-note">BTC 使用 OKX BTC-USDT-SWAP 即時行情（備援 Binance 現貨），24 小時交易；差距以美元計，碰線／訊號／失效門檻依 MA 百分比換算（0.08%／0.13%／0.26%）。</p></section>
+</article>
+</section>
+<section class="signallog"><div class="signallog-head"><h3>訊號紀錄與勝率</h3><button class="secondary" id="logToggle">展開</button></div>
+<div id="logBody" class="hidden"><p class="source-note">伺服器每分鐘判斷時自動記錄（頁面關著也會記），只保留最近 7 天、過期自動清空，勝率也只算這 7 天。勝負定義：訊號後 24 小時內有利方向先走滿 100 點為勝（BTC 改走滿訊號價 0.5%）、先碰參考停損為敗、都沒到為逾期不計勝率。</p>
+<div class="log-filter"><button class="secondary log-filter-btn active" data-log-filter="ALL">全部</button><button class="secondary log-filter-btn" data-log-filter="TXF">台指</button><button class="secondary log-filter-btn" data-log-filter="NQ">那指</button><button class="secondary log-filter-btn" data-log-filter="BTC">比特幣</button></div>
+<div id="logSummary">載入中…</div><h4>最近推播（手機實際送出的內容）</h4><div id="pushList"></div><h4>訊號事件</h4><div id="logList"></div></div></section>
+<section class="footnotes"><p>⚠ 僅供參考，不構成投資建議；不下單、不掛單。進場與停損由使用者自行決定。</p><p>位置圖以近期 5 分 K 顯示；活動範圍以近期波段最高／最低收盤價計算。API 目前提供收盤價序列，K 棒開盤以前一根收盤價近似，不代表交易所完整 OHLC。TXF MA 為近似值；休市、資料過舊或來源錯誤時不判斷訊號。</p></section>
+</main>
+<div id="stoppedOverlay" class="hidden"><div class="stopped-box"><h2>本站目前暫停服務</h2><p>維護調整中，暫停顯示與推播，請稍後再回來，謝謝。</p></div></div><script type="module" src="/app.js"></script><script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
+<section class="feedback"><h3>測試回饋</h3><p class="source-note">畫面怪怪的、數字對不上、推播沒收到，都寫在這裡（最多 500 字）。不要填個人資料或帳戶資訊。</p><textarea id="feedbackText" maxlength="500" rows="3" placeholder="例如：iPhone 打開那指卡片，關鍵價位擠在一起"></textarea><button id="feedbackSend" class="secondary">送出回饋</button><span id="feedbackStatus"></span></section>
+<p class="source-note" style="text-align:center;padding:0 16px 20px">行情來源：Yahoo 公開延遲報價（台指每分鐘取樣、那指延遲約 10 分鐘）、OKX 公開報價（比特幣）。部署者應自行確認並遵守資料來源的使用條款。本工具僅供個人盯盤參考，不構成投資建議，亦不提供下單功能。</p>
+</body></html>
